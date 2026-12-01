@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Poster {{ item.type_label }} — {{ item.title }}{% endblock %}
+
+{% block content %}
+<div class="flex-between mb-2 no-print" style="max-width:720px;margin:0 auto 1rem;">
+  <a href="{{ url_for('main.item_detail', item_id=item.id) }}" class="btn btn-outline btn-sm">← Kembali ke Detail</a>
+  <button type="button" onclick="window.print()" class="btn btn-navy">Cetak / Simpan PDF</button>
+</div>
+
+<div class="poster-sheet">
+  <div class="poster-banner {{ item.report_type }}">
+    <div style="font-size:0.85rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;opacity:0.9;">
+      {{ app_name }} · {{ campus_name }}
+    </div>
+    <h1 style="margin:0.3rem 0;font-size:2.1rem;letter-spacing:0.04em;">
+      {% if item.is_lost %}DICARI / BARANG HILANG{% else %}INFO BARANG DITEMUKAN{% endif %}
+    </h1>
+    <div style="font-size:0.95rem;opacity:0.92;">ID Laporan #{{ item.id }} · Status: {{ item.status_label }}</div>
+  </div>
+
+  <div class="card-body" style="padding:1.6rem;">
+    {% if item.image_filename %}
+      <div style="text-align:center;margin-bottom:1.1rem;">
+        <img src="{{ url_for('static', filename='uploads/' + item.image_filename) }}" alt="{{ item.title }}" style="max-height:260px;margin:0 auto;border-radius:12px;border:1px solid var(--slate-200);" />
+      </div>
+    {% endif %}
+
+    <h2 style="margin:0 0 0.5rem;font-size:1.5rem;color:var(--blue-900);">{{ item.title }}</h2>
+    <p style="margin:0 0 1.1rem;color:var(--slate-700);">{{ item.description }}</p>
+
+    <div class="grid-2" style="background:var(--slate-50);padding:1rem;border-radius:12px;border:1px solid var(--slate-200);margin-bottom:1.2rem;">
+      <div>
+        <div class="text-muted" style="font-size:0.78rem;">Lokasi Kejadian</div>
+        <strong>{{ item.building }}</strong>
+        {% if item.location_detail %}<div style="font-size:0.85rem;">{{ item.location_detail }}</div>{% endif %}
+      </div>
+      <div>
+        <div class="text-muted" style="font-size:0.78rem;">Kategori &amp; Tanggal</div>
+        <strong>{{ item.category }}</strong>
+        <div style="font-size:0.85rem;">{{ item.event_date }}</div>
+      </div>
+      <div>
+        <div class="text-muted" style="font-size:0.78rem;">Mode Penyerahan</div>
+        <strong>{{ item.handover_label }}</strong>
+        {% if item.locker_code %}<div style="font-size:0.85rem;">Kode Loker: {{ item.locker_code }}</div>{% endif %}
+      </div>
+      <div>
+        <div class="text-muted" style="font-size:0.78rem;">Pelapor</div>
+        <strong>{{ item.reporter_name }} ({{ item.reporter_nim }})</strong>
+        {% if item.is_lost %}<div style="font-size:0.85rem;">Kontak: {{ item.reporter_phone }}</div>{% endif %}
+      </div>
+    </div>
+
+    <div class="qr-sticker">
+      <img src="{{ url_for('static', filename='qr_codes/' + poster_qr) }}" alt="QR Detail Barang" />
+      <div>
+        <strong style="color:var(--blue-900);font-size:1rem;">Scan QR Code untuk Verifikasi / Klaim Online</strong>
+        <p style="margin:0.3rem 0;font-size:0.86rem;color:var(--slate-600);">
+          Pindai QR ini melalui kamera HP yang terhubung ke jaringan kampus untuk membuka detail laporan,
+          menjawab verifikasi kepemilikan, atau melaporkan penemuan.
+        </p>
+        <div style="font-size:0.76rem;color:var(--slate-500);word-break:break-all;">{{ detail_url }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+instance/
+app/static/uploads/*
+!app/static/uploads/.gitkeep
+app/static/qr_codes/*
+!app/static/qr_codes/.gitkeep
+.DS_Store
+Thumbs.db

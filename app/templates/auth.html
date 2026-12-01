@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}{% if mode == 'login' %}Masuk{% else %}Daftar Akun Kampus{% endif %} — {{ app_name }}{% endblock %}
+
+{% block content %}
+<div style="max-width:480px;margin:1rem auto;">
+  <div class="card">
+    <div class="card-header" style="background:linear-gradient(90deg, var(--blue-900), var(--red-700));color:white;">
+      <h2 style="color:white;">
+        {% if mode == 'login' %}Masuk ke {{ app_name }}{% else %}Daftar Akun Mahasiswa{% endif %}
+      </h2>
+    </div>
+    <div class="card-body">
+      {% if mode == 'login' %}
+        <form method="post">
+          <div class="form-group">
+            <label for="loginIdentifier">Email Kampus atau NIM</label>
+            <input type="text" id="loginIdentifier" name="identifier" required placeholder="rina@kampus.ac.id atau 2401001" />
+          </div>
+          <div class="form-group">
+            <label for="loginPassword">Kata Sandi</label>
+            <input type="password" id="loginPassword" name="password" required placeholder="Masukkan kata sandi" />
+          </div>
+          <button type="submit" class="btn btn-blue btn-block">Masuk</button>
+        </form>
+
+        <div style="margin-top:1.15rem;padding-top:1rem;border-top:1px dashed var(--slate-300);">
+          <div style="font-size:0.82rem;font-weight:700;color:var(--slate-600);margin-bottom:0.5rem;">
+            Isi Otomatis Akun Demo (Untuk Presentasi):
+          </div>
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline btn-sm" data-demo-email="rina@kampus.ac.id" data-demo-pass="mahasiswa123">
+              Mahasiswa (Rina)
+            </button>
+            <button type="button" class="btn btn-outline btn-sm" data-demo-email="dimas@kampus.ac.id" data-demo-pass="mahasiswa123">
+              Mahasiswa (Dimas)
+            </button>
+            <button type="button" class="btn btn-red btn-sm" data-demo-email="admin@kampus.ac.id" data-demo-pass="admin123">
+              Admin / Pos Satpam
+            </button>
+          </div>
+        </div>
+
+        <p class="text-muted mt-2" style="text-align:center;font-size:0.88rem;margin-bottom:0;">
+          Belum punya akun? <a href="{{ url_for('main.register') }}"><strong>Daftar sekarang</strong></a>
+        </p>
+      {% else %}
+        <form method="post">
+          <div class="form-group">
+            <label for="name">Nama Lengkap *</label>
+            <input type="text" id="name" name="name" required placeholder="Contoh: Budi Santoso" />
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="nim">NIM *</label>
+              <input type="text" id="nim" name="nim" required placeholder="Contoh: 2401099" />
+            </div>
+            <div class="form-group">
+              <label for="phone">No. HP / WhatsApp *</label>
+              <input type="text" id="phone" name="phone" required placeholder="0812-xxxx-xxxx" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="email">Email Kampus *</label>
+            <input type="email" id="email" name="email" required placeholder="nama@kampus.ac.id" />
+          </div>
+          <div class="form-group">
+            <label for="password">Kata Sandi (Min. 6 karakter) *</label>
+            <input type="password" id="password" name="password" required minlength="6" placeholder="Minimal 6 karakter" />
+          </div>
+          <button type="submit" class="btn btn-red btn-block">Buat Akun Kampus</button>
+        </form>
+
+        <p class="text-muted mt-2" style="text-align:center;font-size:0.88rem;margin-bottom:0;">
+          Sudah punya akun? <a href="{{ url_for('main.login') }}"><strong>Masuk di sini</strong></a>
+        </p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

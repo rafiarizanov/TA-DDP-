@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+{% block title %}Katalog Lost &amp; Found — {{ app_name }}{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div>
+    <h1>Lost &amp; Found Terpadu {{ campus_name }}</h1>
+    <p>
+      Laporkan barang hilang atau temuan dengan cepat, cocokkan otomatis lewat <strong>Auto-Match</strong>,
+      verifikasi aman anti-salah klaim, dan pantau barang titipan di Pos Satpam kampus.
+    </p>
+  </div>
+  <div class="hero-actions">
+    <a href="{{ url_for('main.create_report', type='lost') }}" class="btn btn-red">+ Lapor Barang Hilang</a>
+    <a href="{{ url_for('main.create_report', type='found') }}" class="btn btn-white">+ Lapor Menemukan Barang</a>
+  </div>
+</section>
+
+<section class="grid-4 mb-2">
+  <div class="stat-card accent-red">
+    <div class="stat-label">Barang Hilang</div>
+    <div class="stat-value">{{ stats.total_lost }}</div>
+    <div class="stat-sub">Total laporan kehilangan</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Barang Ditemukan</div>
+    <div class="stat-value">{{ stats.total_found }}</div>
+    <div class="stat-sub">Total laporan penemuan</div>
+  </div>
+  <div class="stat-card accent-navy">
+    <div class="stat-label">Titipan Pos Kampus</div>
+    <div class="stat-value">{{ stats.dropoff_active }}</div>
+    <div class="stat-sub">Disimpan di Pos Satpam / Layanan</div>
+  </div>
+  <div class="stat-card accent-green">
+    <div class="stat-label">Berhasil Kembali</div>
+    <div class="stat-value">{{ stats.total_returned }} <span style="font-size:1rem;color:var(--green-700);">({{ stats.return_rate }}%)</span></div>
+    <div class="stat-sub">Telah diserahkan ke pemilik</div>
+  </div>
+</section>
+
+<section class="filter-panel">
+  <form method="get" action="{{ url_for('main.index') }}" class="filter-grid">
+    <div>
+      <label for="q">Cari Barang / Lokasi</label>
+      <input type="text" id="q" name="q" value="{{ filters.q }}" placeholder="Contoh: tumbler, kunci motor, KTM..." />
+    </div>
+    <div>
+      <label for="type">Jenis Laporan</label>
+      <select id="type" name="type">
+        <option value="">Semua Jenis</option>
+        <option value="lost" {% if filters.type == 'lost' %}selected{% endif %}>Barang Hilang</option>
+        <option value="found" {% if filters.type == 'found' %}selected{% endif %}>Barang Ditemukan</option>
+      </select>
+    </div>
+    <div>
+      <label for="category">Kategori</label>
+      <select id="category" name="category">
+        <option value="">Semua Kategori</option>
+        {% for cat in categories %}
+          <option value="{{ cat }}" {% if filters.category == cat %}selected{% endif %}>{{ cat }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label for="building">Gedung / Lokasi</label>
+      <select id="building" name="building">
+        <option value="">Semua Gedung</option>
+        {% for b in buildings %}
+          <option value="{{ b }}" {% if filters.building == b %}selected{% endif %}>{{ b }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label for="handover">Penyerahan</label>
+      <select id="handover" name="handover">
+        <option value="">Semua Mode</option>
+        <option value="dropoff" {% if filters.handover == 'dropoff' %}selected{% endif %}>Titip Pos Kampus</option>
+        <option value="peer" {% if filters.handover == 'peer' %}selected{% endif %}>Pegang Penemu</option>
+      </select>
+    </div>
+    <div style="display:flex;gap:0.4rem;">
+      <button type="submit" class="btn btn-blue">Filter</button>
+      <a href="{{ url_for('main.index') }}" class="btn btn-outline">Reset</a>
+    </div>
+  </form>
+</section>
+
+{% if items %}
+  <div class="flex-between mb-1">
+    <div class="text-muted" style="font-size:0.9rem;">
+      Menampilkan <strong>{{ items|length }}</strong> laporan barang kampus
+    </div>
+    <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+      <a href="{{ url_for('main.index', status='open') }}" class="badge badge-open">Hanya Aktif</a>
+      <a href="{{ url_for('main.index', status='claimed') }}" class="badge badge-claimed">Proses Klaim</a>
+      <a href="{{ url_for('main.index', status='returned') }}" class="badge badge-returned">Sudah Kembali</a>
+    </div>
+  </div>
+
+  <section class="grid-3">
+    {% for item in items %}
+      <article class="card item-card">
+        <div class="item-thumb">
+          {% if item.image_filename %}
+            <img src="{{ url_for('static', filename='uploads/' + item.image_filename) }}" alt="{{ item.title }}" />
+          {% else %}
+            <div class="item-placeholder {{ item.report_type }}">
+              <div style="font-size:0.78rem;opacity:0.88;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;">
+                {{ item.category }}
+              </div>
+              <div style="font-size:1.05rem;font-weight:800;line-height:1.25;">{{ item.title }}</div>
+            </div>
+          {% endif %}
+          <div class="thumb-badges">
+            <span class="badge {% if item.is_lost %}badge-lost{% else %}badge-found{% endif %}">
+              {{ item.type_label }}
+            </span>
+            <span class="badge badge-{{ item.status }}">{{ item.status_label }}</span>
+          </div>
+        </div>
+
+        <div class="card-body" style="display:flex;flex-direction:column;flex:1;">
+          <h3 class="item-title">
+            <a href="{{ url_for('main.item_detail', item_id=item.id) }}" style="color:inherit;">{{ item.title }}</a>
+          </h3>
+
+          <div class="item-meta">
+            <span><strong>Lokasi:</strong> {{ item.building }}</span>
+            <span><strong>Kategori:</strong> {{ item.category }}</span>
+            <span><strong>Tanggal:</strong> {{ item.event_date }}</span>
+          </div>
+
+          <p class="item-desc">{{ item.description }}</p>
+
+          {% if item.is_found %}
+            <div class="mb-1">
+              {% if item.is_dropoff %}
+                <span class="badge badge-dropoff">
+                  Pos: {{ item.dropoff_point }}{% if item.locker_code %} ({{ item.locker_code }}){% endif %}
+                </span>
+              {% else %}
+                <span class="badge badge-peer">Dipegang Penemu (Janjian)</span>
+              {% endif %}
+            </div>
+          {% endif %}
+
+          <div class="item-footer">
+            <span class="text-muted" style="font-size:0.78rem;">Oleh {{ item.reporter_name }}</span>
+            <a href="{{ url_for('main.item_detail', item_id=item.id) }}" class="btn {% if item.is_lost %}btn-red{% else %}btn-blue{% endif %} btn-sm">
+              Lihat Detail →
+            </a>
+          </div>
+        </div>
+      </article>
+    {% endfor %}
+  </section>
+{% else %}
+  <div class="card empty-state">
+    <h3>Belum ada laporan yang cocok dengan filter Anda</h3>
+    <p>Coba ubah kata kunci pencarian atau buat laporan baru.</p>
+    <a href="{{ url_for('main.index') }}" class="btn btn-outline">Tampilkan Semua</a>
+    <a href="{{ url_for('main.create_report') }}" class="btn btn-blue">+ Buat Laporan Baru</a>
+  </div>
+{% endif %}
+{% endblock %}

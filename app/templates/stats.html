@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block title %}Statistik &amp; Pahlawan Kampus — {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="flex-between mb-2">
+  <div>
+    <h1 style="margin:0;font-size:1.55rem;">Dashboard Statistik &amp; Hotspot {{ campus_name }}</h1>
+    <p class="text-muted" style="margin:0.2rem 0 0;">
+      Pemetaan gedung rawan kehilangan, kategori barang terbanyak, dan apresiasi <strong>Pahlawan Kampus</strong>.
+    </p>
+  </div>
+  {% if current_user and current_user.is_admin %}
+    <a href="{{ url_for('main.export_csv') }}" class="btn btn-navy btn-sm">Download Rekap CSV</a>
+  {% endif %}
+</div>
+
+<section class="grid-4 mb-2">
+  <div class="stat-card">
+    <div class="stat-label">Total Laporan</div>
+    <div class="stat-value">{{ stats.total }}</div>
+    <div class="stat-sub">Hilang: {{ stats.total_lost }} · Temuan: {{ stats.total_found }}</div>
+  </div>
+  <div class="stat-card accent-green">
+    <div class="stat-label">Rasio Barang Kembali</div>
+    <div class="stat-value">{{ stats.return_rate }}%</div>
+    <div class="stat-sub">{{ stats.total_returned }} barang selesai dikembalikan</div>
+  </div>
+  <div class="stat-card accent-red">
+    <div class="stat-label">Laporan Aktif</div>
+    <div class="stat-value">{{ stats.active_open }}</div>
+    <div class="stat-sub">Menunggu pencocokan / klaim</div>
+  </div>
+  <div class="stat-card accent-navy">
+    <div class="stat-label">Titipan di Pos Kampus</div>
+    <div class="stat-value">{{ stats.dropoff_active }}</div>
+    <div class="stat-sub">Klaim menunggu verifikasi: {{ stats.pending_claims }}</div>
+  </div>
+</section>
+
+<div class="grid-2 mb-2">
+  <!-- Hotspot Gedung -->
+  <div class="card">
+    <div class="card-header">
+      <h2>Hotspot Gedung Rawan Kehilangan</h2>
+      <span class="badge badge-lost">Merah: Hilang · Biru: Temuan</span>
+    </div>
+    <div class="card-body">
+      {% if stats.building_hotspots %}
+        {% for row in stats.building_hotspots %}
+          <div class="bar-row">
+            <div class="bar-head">
+              <span>{{ row.building }}</span>
+              <span>{{ row.total }} laporan (H: {{ row.lost }} | T: {{ row.found }})</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill-red" style="width:{{ row.percent }}%;"></div>
+            </div>
+          </div>
+        {% endfor %}
+      {% else %}
+        <p class="text-muted">Belum ada data laporan.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Kategori Terbanyak -->
+  <div class="card">
+    <div class="card-header">
+      <h2>Kategori Barang Terbanyak</h2>
+      <span class="badge badge-found">Berdasarkan Semua Laporan</span>
+    </div>
+    <div class="card-body">
+      {% if stats.category_stats %}
+        {% for cat in stats.category_stats %}
+          <div class="bar-row">
+            <div class="bar-head">
+              <span>{{ cat.category }}</span>
+              <span>{{ cat.total }} barang</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill-blue" style="width:{{ cat.percent }}%;"></div>
+            </div>
+          </div>
+        {% endfor %}
+      {% else %}
+        <p class="text-muted">Belum ada data kategori.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- Leaderboard Pahlawan Kampus -->
+<div class="card">
+  <div class="card-header">
+    <h2>Leaderboard "Pahlawan Kampus" (Apresiasi Kejujuran)</h2>
+    <span class="badge badge-returned">+10 Poin Lapor Temuan · +25 Poin Berhasil Kembali</span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Peringkat</th>
+          <th>Nama Civitas</th>
+          <th>NIM / ID</th>
+          <th>Laporan Temuan</th>
+          <th>Berhasil Dikembalikan</th>
+          <th>Total Poin</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for hero in stats.heroes %}
+          <tr>
+            <td><strong>#{{ loop.index }}</strong></td>
+            <td>
+              <strong>{{ hero.name }}</strong>
+              {% if hero.role == 'admin' %}<span class="badge badge-found">Petugas</span>{% endif %}
+            </td>
+            <td>{{ hero.nim }}</td>
+            <td>{{ hero.found_reports }} laporan</td>
+            <td>{{ hero.returned_found }} barang</td>
+            <td><span class="badge badge-score">{{ hero.points }} Poin</span></td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="6" class="text-muted">Belum ada data poin pahlawan kampus.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}{{ app_name }} - {{ campus_name }}{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="{{ url_for('main.index') }}" class="brand">
+        <span class="brand-mark">CF</span>
+        <span>
+          {{ app_name }}
+          <span class="brand-sub">{{ campus_name }}</span>
+        </span>
+      </a>
+
+      <button type="button" id="navToggle" class="nav-toggle" aria-label="Buka Menu">☰ Menu</button>
+
+      <nav id="navLinks" class="nav-links">
+        <a href="{{ url_for('main.index') }}" class="nav-link {% if request.endpoint == 'main.index' %}active{% endif %}">Katalog</a>
+        <a href="{{ url_for('main.create_report') }}" class="nav-link {% if request.endpoint == 'main.create_report' %}active{% endif %}">+ Buat Laporan</a>
+        <a href="{{ url_for('main.qr_center') }}" class="nav-link {% if request.endpoint in ('main.qr_center', 'main.tag_scan') %}active{% endif %}">Stiker QR</a>
+        <a href="{{ url_for('main.stats') }}" class="nav-link {% if request.endpoint == 'main.stats' %}active{% endif %}">Statistik</a>
+
+        {% if current_user %}
+          <a href="{{ url_for('main.my_activity') }}" class="nav-link {% if request.endpoint == 'main.my_activity' %}active{% endif %}">Aktivitas Saya</a>
+          {% if current_user.is_admin %}
+            <a href="{{ url_for('main.admin_panel') }}" class="nav-link {% if request.endpoint == 'main.admin_panel' %}active{% endif %}">Pos Satpam</a>
+          {% endif %}
+          <div class="nav-user">
+            <span class="user-pill">{{ current_user.name.split()[0] }} · {{ current_user.points }} Poin</span>
+            <form action="{{ url_for('main.logout') }}" method="post" style="margin:0;">
+              <button type="submit" class="btn btn-outline-light btn-sm">Keluar</button>
+            </form>
+          </div>
+        {% else %}
+          <div class="nav-user">
+            <a href="{{ url_for('main.login') }}" class="btn btn-white btn-sm">Masuk</a>
+            <a href="{{ url_for('main.register') }}" class="btn btn-red btn-sm">Daftar</a>
+          </div>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <strong>{{ app_name }}</strong> — {{ campus_tagline }} ({{ campus_name }}) · Dibangun dengan Python Flask &amp; SQLite
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

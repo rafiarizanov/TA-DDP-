@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Stiker QR Preventif — {{ app_name }}{% endblock %}
+
+{% block content %}
+<section class="hero" style="padding:1.45rem 1.6rem;">
+  <div>
+    <h1 style="font-size:1.55rem;">Pusat Stiker QR Preventif Kampus</h1>
+    <p>
+      Buat kode QR unik untuk ditempel di tumbler, laptop, charger, atau kunci Anda.
+      Jika suatu saat tertinggal, penemu cukup scan atau masukkan kodenya untuk melapor
+      <strong>tanpa membocorkan nomor HP pribadi Anda</strong>.
+    </p>
+  </div>
+  <form method="get" action="{{ url_for('main.qr_center') }}" style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+    <input type="text" name="lookup" placeholder="Cek kode QR (misal: CF-TMB201)" style="width:240px;" required />
+    <button type="submit" class="btn btn-white">Cek Tag QR</button>
+  </form>
+</section>
+
+<div class="detail-layout">
+  <!-- Form Buat Stiker QR Baru -->
+  <div>
+    <div class="card mb-2">
+      <div class="card-header">
+        <h2>Stiker QR Milik Saya ({{ my_tags|length }})</h2>
+      </div>
+      <div class="card-body">
+        {% if not current_user %}
+          <div class="empty-state" style="padding:1.5rem;">
+            <p>Login terlebih dahulu untuk membuat dan mengelola Stiker QR barang pribadi Anda.</p>
+            <a href="{{ url_for('main.login', next=url_for('main.qr_center')) }}" class="btn btn-blue">Masuk ke Akun</a>
+          </div>
+        {% elif my_tags %}
+          <div style="display:flex;flex-direction:column;gap:0.9rem;">
+            {% for tag in my_tags %}
+              <div class="qr-sticker">
+                <img src="{{ url_for('static', filename='qr_codes/' + tag.qr_filename) }}" alt="QR {{ tag.code }}" />
+                <div style="flex:1;">
+                  <div class="flex-between mb-1">
+                    <span class="qr-code-pill">{{ tag.code }}</span>
+                    {% if tag.is_lost %}
+                      <span class="badge badge-lost">Ditandai Hilang</span>
+                    {% else %}
+                      <span class="badge badge-returned">Aman di Pemilik</span>
+                    {% endif %}
+                  </div>
+                  <h3 style="margin:0.2rem 0;font-size:1.05rem;">{{ tag.item_name }}</h3>
+                  <div class="text-muted" style="font-size:0.83rem;">{{ tag.category }}</div>
+                  {% if tag.notes %}
+                    <p style="margin:0.35rem 0 0.65rem;font-size:0.85rem;color:var(--slate-700);">{{ tag.notes }}</p>
+                  {% endif %}
+                  <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+                    <a href="{{ url_for('static', filename='qr_codes/' + tag.qr_filename) }}" download="Stiker_{{ tag.code }}.png" class="btn btn-navy btn-sm">
+                      Download QR
+                    </a>
+                    <a href="{{ url_for('main.tag_scan', code=tag.code) }}" class="btn btn-outline btn-sm">Simulasi Scan</a>
+                    <form action="{{ url_for('main.toggle_qr_lost', tag_id=tag.id) }}" method="post" style="margin:0;">
+                      <button type="submit" class="btn {% if tag.is_lost %}btn-green{% else %}btn-red{% endif %} btn-sm">
+                        {% if tag.is_lost %}Tandai Sudah Aman{% else %}Tandai Hilang{% endif %}
+                      </button>
+                    </form>
+                    <form action="{{ url_for('main.delete_qr_tag', tag_id=tag.id) }}" method="post" onsubmit="return confirm('Hapus stiker QR ini?');" style="margin:0;">
+                      <button type="submit" class="btn btn-outline btn-sm">Hapus</button>
+                    </form>
+                  </div>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="empty-state" style="padding:1.5rem;">
+            <p>Anda belum memiliki Stiker QR barang. Buat stiker pertama Anda di panel kanan!</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="card">
+      <div class="card-header">
+        <h3>Buat Stiker QR Baru</h3>
+      </div>
+      <div class="card-body">
+        <form method="post">
+          <div class="form-group">
+            <label for="item_name">Nama Barang Berharga *</label>
+            <input type="text" id="item_name" name="item_name" required placeholder="Contoh: Tumbler Corkcicle / Laptop Lenovo" />
+          </div>
+          <div class="form-group">
+            <label for="category">Kategori *</label>
+            <select id="category" name="category" required>
+              <option value="">-- Pilih Kategori --</option>
+              {% for cat in categories %}
+                <option value="{{ cat }}">{{ cat }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="notes">Pesan untuk Penemu (Opsional)</label>
+            <textarea id="notes" name="notes" placeholder="Contoh: Jika ditemukan, mohon titipkan ke Pos Satpam Gerbang Utama."></textarea>
+          </div>
+          <button type="submit" class="btn btn-blue btn-block">Generate Stiker QR</button>
+        </form>
+
+        <div class="alert alert-info mt-2" style="margin-bottom:0;font-size:0.83rem;">
+          <strong>Tips Demo:</strong> Coba ketik kode contoh <code>CF-TMB201</code> atau <code>CF-LPT909</code>
+          pada kotak "Cek Tag QR" di atas untuk melihat tampilan saat penemu memindai stiker!
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+{% block title %}Buat Laporan — {{ app_name }}{% endblock %}
+
+{% block content %}
+<div style="max-width:780px;margin:0 auto;">
+  <div class="flex-between mb-2">
+    <div>
+      <h1 style="margin:0;font-size:1.5rem;">Buat Laporan Lost &amp; Found</h1>
+      <p class="text-muted" style="margin:0.2rem 0 0;">
+        Setelah laporan disimpan, sistem otomatis mencocokkan dengan laporan lain melalui fitur <strong>Auto-Match</strong>.
+      </p>
+    </div>
+    <a href="{{ url_for('main.index') }}" class="btn btn-outline btn-sm">← Kembali</a>
+  </div>
+
+  {% if prefill_tag %}
+    <div class="alert alert-info">
+      Menautkan Stiker QR Preventif <strong>{{ prefill_tag.code }}</strong> ({{ prefill_tag.item_name }}).
+      Pemilik akan dapat melihat laporan ini tanpa nomor HP pribadinya terekspos.
+    </div>
+  {% endif %}
+
+  <div class="card">
+    <div class="card-body">
+      <form method="post" enctype="multipart/form-data">
+        <div class="form-group">
+          <label>1. Pilih Jenis Laporan</label>
+          <div class="radio-cards">
+            <label class="radio-card type-card {% if preset_type == 'lost' %}active-red{% endif %}">
+              <input type="radio" name="report_type" value="lost" {% if preset_type == 'lost' %}checked{% endif %} />
+              <div>
+                <strong style="color:var(--red-700);">Saya Kehilangan Barang</strong>
+                <div class="form-hint">Cari barang yang tertinggal atau terjatuh di area kampus.</div>
+              </div>
+            </label>
+            <label class="radio-card type-card {% if preset_type == 'found' %}active-blue{% endif %}">
+              <input type="radio" name="report_type" value="found" {% if preset_type == 'found' %}checked{% endif %} />
+              <div>
+                <strong style="color:var(--blue-800);">Saya Menemukan Barang</strong>
+                <div class="form-hint">Laporkan barang temuan (+10 Poin Pahlawan Kampus!).</div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="title">Nama / Judul Barang *</label>
+            <input
+              type="text"
+              id="title"
+              name="title"
+              required
+              value="{{ prefill_tag.item_name if prefill_tag else '' }}"
+              placeholder="Contoh: Tumbler Biru Navy 600ml"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="category">Kategori Barang *</label>
+            <select id="category" name="category" required>
+              <option value="">-- Pilih Kategori --</option>
+              {% for cat in categories %}
+                <option value="{{ cat }}" {% if prefill_tag and prefill_tag.category == cat %}selected{% endif %}>{{ cat }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="building">Gedung / Area Kampus *</label>
+            <select id="building" name="building" required>
+              <option value="">-- Pilih Lokasi Gedung --</option>
+              {% for b in buildings %}
+                <option value="{{ b }}">{{ b }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="event_date">Tanggal Kejadian *</label>
+            <input type="date" id="event_date" name="event_date" value="{{ today }}" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="location_detail">Detail Lokasi Spesifik</label>
+          <input
+            type="text"
+            id="location_detail"
+            name="location_detail"
+            placeholder="Contoh: Meja baca lantai 2 dekat rak buku informatika"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="description">Deskripsi Barang *</label>
+          <textarea
+            id="description"
+            name="description"
+            required
+            placeholder="Jelaskan warna, ukuran, merek, atau ciri umum. Untuk barang temuan, simpan 1 ciri rahasia untuk pertanyaan verifikasi."
+          ></textarea>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="photoInput">Foto Barang (Opsional — bisa langsung dari kamera HP)</label>
+            <input type="file" id="photoInput" name="photo" accept="image/*" />
+            <div class="form-hint">Format JPG/PNG/WEBP, maksimal 5 MB.</div>
+            <img id="photoPreview" alt="Preview foto" style="display:none;margin-top:0.6rem;max-height:170px;border-radius:10px;border:1px solid var(--slate-200);" />
+          </div>
+
+          <div class="form-group">
+            <label for="qr_tag_code">Kode Stiker QR CampusFind (Jika Ada)</label>
+            <input
+              type="text"
+              id="qr_tag_code"
+              name="qr_tag_code"
+              value="{{ prefill_tag.code if prefill_tag else '' }}"
+              placeholder="Contoh: CF-TMB201"
+            />
+            <div class="form-hint">Isi jika barang memiliki label stiker QR CampusFind.</div>
+          </div>
+        </div>
+
+        <!-- Bagian khusus laporan barang DITEMUKAN -->
+        <div id="foundOnlySection" style="border-top:1px solid var(--slate-200);padding-top:1rem;margin-top:0.8rem;">
+          <h3 style="margin:0 0 0.7rem;font-size:1rem;color:var(--blue-900);">
+            2. Pengaturan Penyerahan &amp; Verifikasi Anti-Salah Klaim
+          </h3>
+
+          <div class="form-group">
+            <label>Mode Penyerahan Barang</label>
+            <div class="radio-cards">
+              <label class="radio-card handover-card active-blue">
+                <input type="radio" name="handover_mode" value="peer" checked />
+                <div>
+                  <strong>Dipegang Penemu (Peer-to-Peer)</strong>
+                  <div class="form-hint">Barang Anda simpan sendiri; nomor kontak hanya terbuka setelah klaim disetujui.</div>
+                </div>
+              </label>
+              <label class="radio-card handover-card">
+                <input type="radio" name="handover_mode" value="dropoff" />
+                <div>
+                  <strong>Dititipkan ke Pos Satpam / Layanan</strong>
+                  <div class="form-hint">Barang dititipkan di titik resmi kampus agar pemilik tinggal mengambil di pos.</div>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <div id="dropoffFields" class="grid-2" style="display:none;">
+            <div class="form-group">
+              <label for="dropoff_point">Lokasi Pos Penitipan Resmi</label>
+              <select id="dropoff_point" name="dropoff_point">
+                {% for dp in dropoff_points %}
+                  <option value="{{ dp }}">{{ dp }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="locker_code">Kode Rak / Loker (Opsional)</label>
+              <input type="text" id="locker_code" name="locker_code" placeholder="Contoh: Loker A-02 / Rak P-04" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="secret_question">Pertanyaan Rahasia Verifikasi (Disarankan)</label>
+            <input
+              type="text"
+              id="secret_question"
+              name="secret_question"
+              placeholder="Contoh: Apa gambar stiker di belakang casing / isi kartu di dalam dompet?"
+            />
+            <div class="form-hint">
+              Hanya pemilik asli yang bisa menjawab pertanyaan ini saat mengajukan klaim.
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:0.65rem;margin-top:1.1rem;flex-wrap:wrap;">
+          <button type="submit" class="btn btn-navy">Publikasikan Laporan</button>
+          <a href="{{ url_for('main.index') }}" class="btn btn-outline">Batal</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
