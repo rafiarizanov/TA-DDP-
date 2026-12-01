@@ -3,12 +3,12 @@
 
 {% block content %}
 <div class="flex-between mb-2">
-  <a href="{{ url_for('main.index') }}" class="btn btn-outline btn-sm">← Kembali ke Katalog</a>
+  <a href="{{ url_for('main.index') }}" class="btn btn-white btn-sm">← Kembali ke Jelajah</a>
   <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
-    <a href="{{ url_for('main.item_poster', item_id=item.id) }}" class="btn btn-navy btn-sm">Cetak Poster / Bukti</a>
+    <a href="{{ url_for('main.item_poster', item_id=item.id) }}" class="btn btn-soft-blue btn-sm">Cetak Poster / Bukti</a>
     {% if is_owner_or_admin %}
       <form action="{{ url_for('main.delete_item', item_id=item.id) }}" method="post" onsubmit="return confirm('Hapus laporan barang ini secara permanen?');" style="margin:0;">
-        <button type="submit" class="btn btn-outline btn-sm" style="color:var(--red-700);">Hapus</button>
+        <button type="submit" class="btn btn-soft-red btn-sm">Hapus</button>
       </form>
     {% endif %}
   </div>
@@ -17,95 +17,102 @@
 {% if just_created and matches %}
   <div class="alert alert-info">
     <strong>Auto-Match Menemukan {{ matches|length }} Kandidat Cocok!</strong>
-    Silakan cek rekomendasi kecocokan di bagian bawah halaman ini.
+    Lihat rekomendasi barang yang mirip pada kartu Auto-Match di bawah.
   </div>
 {% endif %}
 
 <div class="detail-layout">
-  <!-- Kolom Kiri: Info Barang + Auto-Match -->
+  <!-- Kolom Kiri: Kartu Profil Barang + Kartu Deskripsi + Auto-Match -->
   <div>
     <div class="card">
       {% if item.image_filename %}
-        <div style="max-height:380px;overflow:hidden;background:var(--slate-100);display:flex;justify-content:center;">
+        <div style="max-height:380px;overflow:hidden;background:var(--cream-soft);border-bottom:var(--border-thin);display:flex;justify-content:center;">
           <img src="{{ url_for('static', filename='uploads/' + item.image_filename) }}" alt="{{ item.title }}" style="max-height:380px;object-fit:contain;" />
         </div>
       {% else %}
-        <div class="item-placeholder {{ item.report_type }}" style="min-height:175px;padding:1.8rem;">
-          <div style="font-size:0.85rem;font-weight:700;letter-spacing:0.06em;opacity:0.9;">{{ item.category }}</div>
-          <div style="font-size:1.45rem;font-weight:800;">{{ item.title }}</div>
+        <div class="item-placeholder {{ item.report_type }}" style="min-height:175px;padding:1.6rem;border-bottom:var(--border-thin);">
+          <span class="chip {% if item.is_lost %}chip-rose{% else %}chip-sky{% endif %}">{{ item.category }}</span>
+          <div style="font-size:1.5rem;font-weight:800;letter-spacing:-0.02em;">{{ item.title }}</div>
         </div>
       {% endif %}
 
       <div class="card-body">
-        <div style="display:flex;gap:0.45rem;flex-wrap:wrap;margin-bottom:0.7rem;">
+        <h1 style="margin:0 0 0.45rem;font-size:1.5rem;letter-spacing:-0.025em;">
+          {{ item.title }}
+          <span style="color:var(--muted);font-weight:700;font-size:1rem;">#{{ item.id }}</span>
+        </h1>
+
+        <div class="chip-row">
           <span class="badge {% if item.is_lost %}badge-lost{% else %}badge-found{% endif %}">{{ item.type_label }}</span>
           <span class="badge badge-{{ item.status }}">{{ item.status_label }}</span>
+          <span class="chip">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            {{ item.building }}
+          </span>
+          <span class="chip chip-lavender">{{ item.category }}</span>
+          <span class="chip">{{ item.event_date }}</span>
           {% if item.is_found %}
-            <span class="badge {% if item.is_dropoff %}badge-dropoff{% else %}badge-peer{% endif %}">{{ item.handover_label }}</span>
+            <span class="chip {% if item.is_dropoff %}chip-sky{% endif %}">{{ item.handover_label }}</span>
           {% endif %}
           {% if item.is_storage_overdue %}
             <span class="badge badge-overdue">Simpan &gt; {{ storage_max_days }} Hari</span>
           {% endif %}
           {% if item.qr_tag_code %}
-            <a href="{{ url_for('main.tag_scan', code=item.qr_tag_code) }}" class="badge badge-found">Tag QR: {{ item.qr_tag_code }}</a>
+            <a href="{{ url_for('main.tag_scan', code=item.qr_tag_code) }}" class="chip chip-sky">Tag QR: {{ item.qr_tag_code }}</a>
           {% endif %}
         </div>
 
-        <h1 style="margin:0 0 0.7rem;font-size:1.45rem;">{{ item.title }}</h1>
-        <p style="margin:0 0 1rem;color:var(--slate-700);white-space:pre-line;">{{ item.description }}</p>
-
-        <div class="grid-2" style="background:var(--slate-50);padding:0.95rem;border-radius:10px;border:1px solid var(--slate-200);">
+        <div class="grid-2 sub-panel mt-2">
           <div>
-            <div class="text-muted" style="font-size:0.78rem;">Gedung / Area</div>
+            <div class="text-muted" style="font-size:0.75rem;font-weight:700;text-transform:uppercase;">Detail Lokasi</div>
             <strong>{{ item.building }}</strong>
             {% if item.location_detail %}
-              <div style="font-size:0.85rem;color:var(--slate-600);">{{ item.location_detail }}</div>
+              <div style="font-size:0.85rem;color:var(--ink-soft);">{{ item.location_detail }}</div>
             {% endif %}
           </div>
           <div>
-            <div class="text-muted" style="font-size:0.78rem;">Kategori &amp; Tanggal Kejadian</div>
-            <strong>{{ item.category }}</strong>
-            <div style="font-size:0.85rem;color:var(--slate-600);">{{ item.event_date }}</div>
-          </div>
-          <div>
-            <div class="text-muted" style="font-size:0.78rem;">Pelapor</div>
+            <div class="text-muted" style="font-size:0.75rem;font-weight:700;text-transform:uppercase;">Pelapor</div>
             <strong>{{ item.reporter_name }}</strong>
-            <div style="font-size:0.83rem;color:var(--slate-600);">NIM/ID: {{ item.reporter_nim }}</div>
+            <div style="font-size:0.83rem;color:var(--muted);">NIM/ID: {{ item.reporter_nim }}</div>
           </div>
-          <div>
-            <div class="text-muted" style="font-size:0.78rem;">Kontak Serah Terima</div>
+          <div style="grid-column: 1 / -1;">
+            <div class="text-muted" style="font-size:0.75rem;font-weight:700;text-transform:uppercase;">Kontak Serah Terima</div>
             {% if can_see_contact %}
-              <strong style="color:var(--green-700);">{{ item.reporter_phone }}</strong>
-              <div style="font-size:0.78rem;color:var(--green-700);">Kontak terbuka untuk koordinasi</div>
+              <strong style="color:var(--mint-text);">{{ item.reporter_phone }}</strong>
+              <span class="badge badge-returned" style="margin-left:0.4rem;">Kontak Terbuka</span>
             {% else %}
               <strong>{{ masked_phone }}</strong>
-              <div style="font-size:0.78rem;color:var(--slate-500);">Terbuka otomatis setelah klaim disetujui</div>
+              <span class="text-muted" style="font-size:0.8rem;margin-left:0.35rem;">(Otomatis terbuka setelah klaim disetujui)</span>
             {% endif %}
           </div>
         </div>
 
         {% if item.is_found and item.is_dropoff %}
-          <div class="alert alert-info mt-2" style="margin-bottom:0;">
-            <strong>Lokasi Penitipan Resmi:</strong> {{ item.dropoff_point }}
-            {% if item.locker_code %} · <strong>Kode Rak/Loker:</strong> {{ item.locker_code }}{% endif %}
-            <br />
-            <span style="font-weight:500;font-size:0.85rem;">
-              Sudah tersimpan {{ item.days_stored }} hari. Pemilik dapat membawa KTM &amp; bukti persetujuan klaim saat mengambil barang.
-            </span>
+          <div class="highlight-strip blue-strip mt-2" style="margin-bottom:0;">
+            <div style="font-size:0.87rem;">
+              <strong>Titipan Resmi:</strong> {{ item.dropoff_point }}
+              {% if item.locker_code %} · <span class="qr-code-pill">{{ item.locker_code }}</span>{% endif %}
+              <div class="text-muted" style="font-size:0.8rem;margin-top:0.2rem;">
+                Tersimpan {{ item.days_stored }} hari. Bawa KTM &amp; bukti persetujuan klaim saat pengambilan.
+              </div>
+            </div>
           </div>
         {% endif %}
       </div>
     </div>
 
+    <!-- Kartu Deskripsi ala Quote Editorial -->
+    <div class="quote-box">
+      <div class="eyebrow">❞ CATATAN &amp; CIRI BARANG</div>
+      <p style="margin:0;font-size:0.96rem;font-weight:600;color:var(--ink);white-space:pre-line;">{{ item.description }}</p>
+    </div>
+
     <!-- Auto-Match Section -->
     <section class="match-box">
-      <div class="flex-between">
-        <div>
-          <h2 style="margin:0;font-size:1.08rem;color:var(--blue-900);">Auto-Match Cerdas Kampus</h2>
-          <div class="text-muted" style="font-size:0.83rem;">
-            Rekomendasi otomatis laporan {% if item.is_lost %}<strong>Barang Ditemukan</strong>{% else %}<strong>Barang Hilang</strong>{% endif %} yang paling mirip.
-          </div>
-        </div>
+      <div class="eyebrow eyebrow-blue">✦ AUTO-MATCH CERDAS KAMPUS</div>
+      <h2 style="margin:0 0 0.2rem;font-size:1.1rem;">Rekomendasi Laporan yang Mirip</h2>
+      <div class="text-muted" style="font-size:0.84rem;">
+        Dicocokkan otomatis dengan laporan {% if item.is_lost %}<strong>Barang Ditemukan</strong>{% else %}<strong>Barang Hilang</strong>{% endif %} berdasarkan kategori, gedung, &amp; kata kunci.
       </div>
 
       {% if matches %}
@@ -117,17 +124,17 @@
                 <span class="badge {% if m.item.is_lost %}badge-lost{% else %}badge-found{% endif %}">{{ m.item.type_label }}</span>
                 <strong>{{ m.item.title }}</strong>
               </div>
-              <div style="font-size:0.82rem;color:var(--slate-600);">
+              <div style="font-size:0.82rem;color:var(--muted);">
                 {{ m.item.building }} · {{ m.item.event_date }}
                 {% if m.reasons %} · <em>{{ m.reasons|join(" · ") }}</em>{% endif %}
               </div>
             </div>
-            <a href="{{ url_for('main.item_detail', item_id=m.item.id) }}" class="btn btn-blue btn-sm">Cek Laporan</a>
+            <a href="{{ url_for('main.item_detail', item_id=m.item.id) }}" class="btn btn-soft-blue btn-sm">Cek Laporan →</a>
           </div>
         {% endfor %}
       {% else %}
-        <p class="text-muted mt-1" style="margin-bottom:0;font-size:0.88rem;">
-          Belum ada laporan lawan jenis yang memiliki kecocokan tinggi saat ini.
+        <p class="text-muted mt-1" style="margin-bottom:0;font-size:0.87rem;">
+          Belum ada laporan lawan jenis yang memiliki skor kecocokan tinggi saat ini.
         </p>
       {% endif %}
     </section>
@@ -137,7 +144,7 @@
   <div>
     {% if is_owner_or_admin %}
       <div class="card mb-2">
-        <div class="card-header">
+        <div class="card-header soft-blue">
           <h3>Kontrol Status Laporan</h3>
         </div>
         <div class="card-body">
@@ -154,7 +161,7 @@
 
             {% if item.is_found %}
               <div class="form-group">
-                <label for="dropoff_point">Titip / Pindahkan ke Pos Resmi (Opsional)</label>
+                <label for="dropoff_point">Titip / Pindahkan ke Pos Resmi</label>
                 <select id="dropoff_point" name="dropoff_point">
                   <option value="">-- Tidak diubah --</option>
                   {% for dp in dropoff_points %}
@@ -177,7 +184,7 @@
     <!-- Form Ajukan Klaim / Info Penemuan -->
     {% if item.status not in ('returned', 'archived') and (not current_user or current_user.id != item.reporter_id) %}
       <div class="card mb-2">
-        <div class="card-header">
+        <div class="card-header {% if item.is_found %}soft-blue{% else %}soft-red{% endif %}">
           <h3>
             {% if item.is_found %}Ajukan Klaim Kepemilikan{% else %}Saya Melihat / Menemukan Ini{% endif %}
           </h3>
@@ -185,23 +192,23 @@
         <div class="card-body">
           {% if not current_user %}
             <p class="text-muted" style="margin-top:0;">
-              Login dengan akun kampus Anda untuk mengajukan verifikasi klaim atau mengirim info penemuan.
+              Login dengan akun kampus untuk mengajukan verifikasi klaim atau mengirim info penemuan.
             </p>
-            <a href="{{ url_for('main.login', next=request.path) }}" class="btn btn-blue btn-block">Masuk untuk Mengajukan Klaim</a>
+            <a href="{{ url_for('main.login', next=request.path) }}" class="btn btn-blue btn-block">Masuk untuk Klaim</a>
           {% elif my_claim and my_claim.status == 'pending' %}
             <div class="alert alert-warning" style="margin-bottom:0;">
               Klaim Anda sedang <strong>Menunggu Verifikasi</strong> dari pelapor / Petugas Pos Satpam.
             </div>
           {% elif my_claim and my_claim.status == 'approved' %}
             <div class="alert alert-success" style="margin-bottom:0;">
-              <strong>Klaim Disetujui!</strong> Silakan hubungi <strong>{{ item.reporter_phone }}</strong>
-              {% if item.is_dropoff %} atau ambil langsung di <strong>{{ item.dropoff_point }} ({{ item.locker_code or '-' }})</strong>{% endif %}.
+              <strong>Klaim Disetujui!</strong> Hubungi <strong>{{ item.reporter_phone }}</strong>
+              {% if item.is_dropoff %} atau ambil di <strong>{{ item.dropoff_point }} ({{ item.locker_code or '-' }})</strong>{% endif %}.
             </div>
           {% else %}
             <form action="{{ url_for('main.submit_claim', item_id=item.id) }}" method="post">
               {% if item.secret_question %}
                 <div class="alert alert-info" style="font-size:0.86rem;">
-                  <strong>Pertanyaan Rahasia dari Penemu:</strong><br />
+                  <div class="eyebrow eyebrow-blue" style="margin-bottom:0.2rem;">PERTANYAAN RAHASIA</div>
                   "{{ item.secret_question }}"
                 </div>
               {% endif %}
@@ -232,7 +239,7 @@
       </div>
     {% endif %}
 
-    <!-- Daftar Klaim Masuk (Untuk Pelapor/Admin atau Pengklaim sendiri) -->
+    <!-- Daftar Klaim Masuk -->
     {% if claims %}
       <div class="card">
         <div class="card-header">
@@ -240,7 +247,7 @@
         </div>
         <div class="card-body">
           {% for c in claims %}
-            <div style="border:1px solid var(--slate-200);border-radius:10px;padding:0.85rem;margin-bottom:0.75rem;background:var(--slate-50);">
+            <div class="sub-panel mb-1">
               <div class="flex-between mb-1">
                 <strong>{{ c.claimer_name }} ({{ c.claimer_nim }})</strong>
                 <span class="badge {% if c.status == 'approved' %}badge-returned{% elif c.status == 'rejected' %}badge-lost{% else %}badge-open{% endif %}">
@@ -248,26 +255,26 @@
                 </span>
               </div>
               <div style="font-size:0.86rem;margin-bottom:0.35rem;">
-                <strong>Jawaban Verifikasi:</strong> {{ c.secret_answer }}
+                <strong>Jawaban:</strong> {{ c.secret_answer }}
               </div>
               {% if c.proof_note %}
-                <div style="font-size:0.83rem;color:var(--slate-600);margin-bottom:0.35rem;">
+                <div style="font-size:0.82rem;color:var(--muted);margin-bottom:0.35rem;">
                   <strong>Catatan:</strong> {{ c.proof_note }}
                 </div>
               {% endif %}
               {% if is_owner_or_admin %}
-                <div style="font-size:0.82rem;color:var(--slate-600);margin-bottom:0.5rem;">
+                <div style="font-size:0.82rem;color:var(--ink-soft);margin-bottom:0.55rem;">
                   Kontak Pengklaim: <strong>{{ c.claimer_phone }}</strong>
                 </div>
                 {% if c.status == 'pending' %}
                   <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
                     <form action="{{ url_for('main.review_claim', claim_id=c.id) }}" method="post" style="margin:0;">
                       <input type="hidden" name="action" value="approve" />
-                      <button type="submit" class="btn btn-green btn-sm">✓ Setujui Klaim</button>
+                      <button type="submit" class="btn btn-green btn-sm">✓ Setujui</button>
                     </form>
                     <form action="{{ url_for('main.review_claim', claim_id=c.id) }}" method="post" style="margin:0;">
                       <input type="hidden" name="action" value="reject" />
-                      <button type="submit" class="btn btn-red btn-sm">✕ Tolak</button>
+                      <button type="submit" class="btn btn-soft-red btn-sm">✕ Tolak</button>
                     </form>
                   </div>
                 {% endif %}

@@ -3,14 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{% block title %}{{ app_name }} - {{ campus_name }}{% endblock %}</title>
+  <title>{% block title %}{{ app_name }} — {{ campus_name }}{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
 </head>
 <body>
   <header class="navbar">
     <div class="nav-inner">
       <a href="{{ url_for('main.index') }}" class="brand">
-        <span class="brand-mark">CF</span>
+        <!-- Logo dua lingkaran saling bertaut: Soft Red (Hilang) + Soft Blue (Ditemukan) -->
+        <span class="brand-logo" aria-hidden="true">
+          <svg width="36" height="24" viewBox="0 0 36 24" fill="none">
+            <circle cx="12" cy="12" r="9.5" fill="#EE4D4D" stroke="#1A1817" stroke-width="2" />
+            <circle cx="24" cy="12" r="9.5" fill="#4370F0" fill-opacity="0.92" stroke="#1A1817" stroke-width="2" />
+          </svg>
+        </span>
         <span>
           {{ app_name }}
           <span class="brand-sub">{{ campus_name }}</span>
@@ -20,20 +29,41 @@
       <button type="button" id="navToggle" class="nav-toggle" aria-label="Buka Menu">☰ Menu</button>
 
       <nav id="navLinks" class="nav-links">
-        <a href="{{ url_for('main.index') }}" class="nav-link {% if request.endpoint == 'main.index' %}active{% endif %}">Katalog</a>
-        <a href="{{ url_for('main.create_report') }}" class="nav-link {% if request.endpoint == 'main.create_report' %}active{% endif %}">+ Buat Laporan</a>
-        <a href="{{ url_for('main.qr_center') }}" class="nav-link {% if request.endpoint in ('main.qr_center', 'main.tag_scan') %}active{% endif %}">Stiker QR</a>
-        <a href="{{ url_for('main.stats') }}" class="nav-link {% if request.endpoint == 'main.stats' %}active{% endif %}">Statistik</a>
+        <a href="{{ url_for('main.index') }}" class="nav-link {% if request.endpoint == 'main.index' %}active{% endif %}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+          Jelajah
+        </a>
+        <a href="{{ url_for('main.create_report') }}" class="nav-link {% if request.endpoint == 'main.create_report' %}active-red{% endif %}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+          Lapor
+        </a>
+        <a href="{{ url_for('main.qr_center') }}" class="nav-link {% if request.endpoint in ('main.qr_center', 'main.tag_scan') %}active{% endif %}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM20 14v3h-3M20 20h-6"/></svg>
+          Stiker QR
+        </a>
+        <a href="{{ url_for('main.stats') }}" class="nav-link {% if request.endpoint == 'main.stats' %}active{% endif %}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M8 16v-5M13 16V8M18 16v-3"/></svg>
+          Statistik
+        </a>
 
         {% if current_user %}
-          <a href="{{ url_for('main.my_activity') }}" class="nav-link {% if request.endpoint == 'main.my_activity' %}active{% endif %}">Aktivitas Saya</a>
+          <a href="{{ url_for('main.my_activity') }}" class="nav-link {% if request.endpoint == 'main.my_activity' %}active{% endif %}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            Aktivitas
+          </a>
           {% if current_user.is_admin %}
-            <a href="{{ url_for('main.admin_panel') }}" class="nav-link {% if request.endpoint == 'main.admin_panel' %}active{% endif %}">Pos Satpam</a>
+            <a href="{{ url_for('main.admin_panel') }}" class="nav-link {% if request.endpoint == 'main.admin_panel' %}active-red{% endif %}">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              Pos Satpam
+            </a>
           {% endif %}
           <div class="nav-user">
-            <span class="user-pill">{{ current_user.name.split()[0] }} · {{ current_user.points }} Poin</span>
+            <span class="user-pill">
+              {{ current_user.name.split()[0] }}
+              <span class="user-points">{{ current_user.points }} Poin</span>
+            </span>
             <form action="{{ url_for('main.logout') }}" method="post" style="margin:0;">
-              <button type="submit" class="btn btn-outline-light btn-sm">Keluar</button>
+              <button type="submit" class="btn btn-white btn-sm" title="Keluar">Keluar</button>
             </form>
           </div>
         {% else %}
@@ -59,7 +89,7 @@
   </main>
 
   <footer class="footer">
-    <strong>{{ app_name }}</strong> — {{ campus_tagline }} ({{ campus_name }}) · Dibangun dengan Python Flask &amp; SQLite
+    <strong>{{ app_name }}</strong> — {{ campus_tagline }} · {{ campus_name }} · Python Flask &amp; SQLite
   </footer>
 
   <script src="{{ url_for('static', filename='js/app.js') }}"></script>

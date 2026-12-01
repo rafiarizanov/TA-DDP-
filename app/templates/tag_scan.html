@@ -4,20 +4,20 @@
 {% block content %}
 <div style="max-width:640px;margin:1rem auto;">
   <div class="mb-2">
-    <a href="{{ url_for('main.qr_center') }}" class="btn btn-outline btn-sm">← Kembali ke Pusat Stiker QR</a>
+    <a href="{{ url_for('main.qr_center') }}" class="btn btn-white btn-sm">← Kembali ke Pusat Stiker QR</a>
   </div>
 
   {% if tag %}
     <div class="card">
-      <div class="card-header" style="background:linear-gradient(90deg, var(--blue-900), var(--blue-700));color:white;">
-        <h2 style="color:white;">Identitas Stiker QR Terverifikasi</h2>
-        <span class="qr-code-pill" style="background:var(--red-600);">{{ tag.code }}</span>
+      <div class="card-header soft-blue">
+        <h2>Identitas Stiker QR Terverifikasi</h2>
+        <span class="qr-code-pill">{{ tag.code }}</span>
       </div>
       <div class="card-body">
         {% if tag.is_lost %}
           <div class="alert alert-danger">
             <strong>PERHATIAN:</strong> Pemilik menandai barang ini sedang <strong>HILANG</strong>!
-            Bantuan Anda sangat berarti untuk mengembalikannya.
+            Bantuanmu sangat berarti untuk mengembalikannya.
           </div>
         {% else %}
           <div class="alert alert-info">
@@ -25,29 +25,29 @@
           </div>
         {% endif %}
 
-        <div style="display:flex;gap:1.1rem;align-items:center;flex-wrap:wrap;margin-bottom:1.1rem;">
+        <div style="display:flex;gap:1.15rem;align-items:center;flex-wrap:wrap;margin-bottom:1.1rem;">
           {% if tag.qr_filename %}
-            <img src="{{ url_for('static', filename='qr_codes/' + tag.qr_filename) }}" alt="QR {{ tag.code }}" style="width:110px;height:110px;border:1px solid var(--slate-200);border-radius:10px;padding:4px;" />
+            <img src="{{ url_for('static', filename='qr_codes/' + tag.qr_filename) }}" alt="QR {{ tag.code }}" style="width:114px;height:114px;border:var(--border-thin);border-radius:14px;padding:5px;background:var(--white);" />
           {% endif %}
           <div>
-            <h2 style="margin:0 0 0.25rem;">{{ tag.item_name }}</h2>
-            <div class="text-muted">Kategori: <strong>{{ tag.category }}</strong></div>
-            <div class="text-muted">Pemilik: <strong>{{ tag.owner_name }}</strong> (NIM: {{ tag.owner_nim }})</div>
-            <div style="font-size:0.8rem;color:var(--green-700);margin-top:0.25rem;">
-              Privasi terlindungi: Nomor HP pemilik disembunyikan secara otomatis.
+            <h2 style="margin:0 0 0.35rem;letter-spacing:-0.02em;">{{ tag.item_name }}</h2>
+            <div class="chip-row" style="margin:0.35rem 0;">
+              <span class="chip chip-lavender">{{ tag.category }}</span>
+              <span class="chip">{{ tag.owner_name }} ({{ tag.owner_nim }})</span>
             </div>
+            <span class="badge badge-returned">Privasi aman: Nomor HP pemilik disembunyikan</span>
           </div>
         </div>
 
         {% if tag.notes %}
-          <div style="background:var(--slate-50);padding:0.9rem;border-radius:10px;border:1px solid var(--slate-200);margin-bottom:1.1rem;">
-            <div class="text-muted" style="font-size:0.78rem;">Pesan dari Pemilik:</div>
+          <div class="sub-panel mb-2">
+            <div class="eyebrow" style="margin-bottom:0.2rem;">❞ PESAN DARI PEMILIK</div>
             <strong>"{{ tag.notes }}"</strong>
           </div>
         {% endif %}
 
         <a href="{{ url_for('main.create_report', type='found', qr_tag=tag.code) }}" class="btn btn-red btn-block">
-          Saya Menemukan Barang Ini — Buat Laporan Penemuan Sekarang
+          Saya Menemukan Barang Ini — Laporkan Sekarang
         </a>
       </div>
     </div>

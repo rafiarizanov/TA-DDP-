@@ -1,20 +1,33 @@
 {% extends "base.html" %}
-{% block title %}Katalog Lost &amp; Found — {{ app_name }}{% endblock %}
+{% block title %}Jelajah Lost &amp; Found — {{ app_name }}{% endblock %}
 
 {% block content %}
 <section class="hero">
   <div>
-    <h1>Lost &amp; Found Terpadu {{ campus_name }}</h1>
+    <div class="eyebrow">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 2"/></svg>
+      LOST &amp; FOUND TERPADU · 1 KAMPUS
+    </div>
+    <h1>Temukan barangmu,<br />bantu teman sekampusmu.</h1>
     <p>
-      Laporkan barang hilang atau temuan dengan cepat, cocokkan otomatis lewat <strong>Auto-Match</strong>,
-      verifikasi aman anti-salah klaim, dan pantau barang titipan di Pos Satpam kampus.
+      Lapor barang hilang atau temuan dalam hitungan detik. Dilengkapi <strong>Auto-Match</strong> otomatis,
+      verifikasi aman anti-salah klaim, dan pelacakan rak titipan Pos Satpam.
     </p>
   </div>
   <div class="hero-actions">
     <a href="{{ url_for('main.create_report', type='lost') }}" class="btn btn-red">+ Lapor Barang Hilang</a>
-    <a href="{{ url_for('main.create_report', type='found') }}" class="btn btn-white">+ Lapor Menemukan Barang</a>
+    <a href="{{ url_for('main.create_report', type='found') }}" class="btn btn-blue">+ Lapor Temuan</a>
   </div>
 </section>
+
+<!-- Strip Info Ringkas ala Kartu Promosi Soft Rose -->
+<div class="highlight-strip">
+  <div style="font-size:0.88rem;">
+    <strong>Punya barang berharga (tumbler, laptop, charger)?</strong>
+    <span class="text-muted">Pasang Stiker QR Preventif biar gampang balik kalau tertinggal tanpa umbar nomor HP.</span>
+  </div>
+  <a href="{{ url_for('main.qr_center') }}" class="btn btn-white btn-sm">Buat Stiker QR →</a>
+</div>
 
 <section class="grid-4 mb-2">
   <div class="stat-card accent-red">
@@ -22,20 +35,20 @@
     <div class="stat-value">{{ stats.total_lost }}</div>
     <div class="stat-sub">Total laporan kehilangan</div>
   </div>
-  <div class="stat-card">
+  <div class="stat-card accent-blue">
     <div class="stat-label">Barang Ditemukan</div>
     <div class="stat-value">{{ stats.total_found }}</div>
     <div class="stat-sub">Total laporan penemuan</div>
   </div>
-  <div class="stat-card accent-navy">
+  <div class="stat-card">
     <div class="stat-label">Titipan Pos Kampus</div>
     <div class="stat-value">{{ stats.dropoff_active }}</div>
-    <div class="stat-sub">Disimpan di Pos Satpam / Layanan</div>
+    <div class="stat-sub">Diamankan di Pos Satpam / Layanan</div>
   </div>
   <div class="stat-card accent-green">
     <div class="stat-label">Berhasil Kembali</div>
-    <div class="stat-value">{{ stats.total_returned }} <span style="font-size:1rem;color:var(--green-700);">({{ stats.return_rate }}%)</span></div>
-    <div class="stat-sub">Telah diserahkan ke pemilik</div>
+    <div class="stat-value">{{ stats.total_returned }} <span style="font-size:0.95rem;color:var(--mint-text);">({{ stats.return_rate }}%)</span></div>
+    <div class="stat-sub">Selesai diserahkan ke pemilik</div>
   </div>
 </section>
 
@@ -80,16 +93,16 @@
       </select>
     </div>
     <div style="display:flex;gap:0.4rem;">
-      <button type="submit" class="btn btn-blue">Filter</button>
-      <a href="{{ url_for('main.index') }}" class="btn btn-outline">Reset</a>
+      <button type="submit" class="btn btn-blue btn-sm" style="padding:0.58rem 1rem;">Filter</button>
+      <a href="{{ url_for('main.index') }}" class="btn btn-white btn-sm" style="padding:0.58rem 0.9rem;">Reset</a>
     </div>
   </form>
 </section>
 
 {% if items %}
-  <div class="flex-between mb-1">
-    <div class="text-muted" style="font-size:0.9rem;">
-      Menampilkan <strong>{{ items|length }}</strong> laporan barang kampus
+  <div class="flex-between mb-2">
+    <div style="font-size:0.88rem;font-weight:700;color:var(--ink-soft);">
+      Menampilkan {{ items|length }} laporan barang kampus
     </div>
     <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
       <a href="{{ url_for('main.index', status='open') }}" class="badge badge-open">Hanya Aktif</a>
@@ -106,10 +119,12 @@
             <img src="{{ url_for('static', filename='uploads/' + item.image_filename) }}" alt="{{ item.title }}" />
           {% else %}
             <div class="item-placeholder {{ item.report_type }}">
-              <div style="font-size:0.78rem;opacity:0.88;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;">
+              <span class="chip {% if item.is_lost %}chip-rose{% else %}chip-sky{% endif %}" style="font-size:0.7rem;">
                 {{ item.category }}
+              </span>
+              <div style="font-size:1.08rem;font-weight:800;line-height:1.25;letter-spacing:-0.015em;">
+                {{ item.title }}
               </div>
-              <div style="font-size:1.05rem;font-weight:800;line-height:1.25;">{{ item.title }}</div>
             </div>
           {% endif %}
           <div class="thumb-badges">
@@ -125,30 +140,31 @@
             <a href="{{ url_for('main.item_detail', item_id=item.id) }}" style="color:inherit;">{{ item.title }}</a>
           </h3>
 
-          <div class="item-meta">
-            <span><strong>Lokasi:</strong> {{ item.building }}</span>
-            <span><strong>Kategori:</strong> {{ item.category }}</span>
-            <span><strong>Tanggal:</strong> {{ item.event_date }}</span>
+          <!-- Pill Chips gaya editorial modern -->
+          <div class="chip-row">
+            <span class="chip">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              {{ item.building }}
+            </span>
+            <span class="chip chip-lavender">{{ item.category }}</span>
+            <span class="chip">{{ item.event_date }}</span>
+            {% if item.is_found %}
+              {% if item.is_dropoff %}
+                <span class="chip chip-sky">
+                  Pos: {{ item.dropoff_point }}{% if item.locker_code %} · {{ item.locker_code }}{% endif %}
+                </span>
+              {% else %}
+                <span class="chip">Dipegang Penemu</span>
+              {% endif %}
+            {% endif %}
           </div>
 
           <p class="item-desc">{{ item.description }}</p>
 
-          {% if item.is_found %}
-            <div class="mb-1">
-              {% if item.is_dropoff %}
-                <span class="badge badge-dropoff">
-                  Pos: {{ item.dropoff_point }}{% if item.locker_code %} ({{ item.locker_code }}){% endif %}
-                </span>
-              {% else %}
-                <span class="badge badge-peer">Dipegang Penemu (Janjian)</span>
-              {% endif %}
-            </div>
-          {% endif %}
-
           <div class="item-footer">
-            <span class="text-muted" style="font-size:0.78rem;">Oleh {{ item.reporter_name }}</span>
-            <a href="{{ url_for('main.item_detail', item_id=item.id) }}" class="btn {% if item.is_lost %}btn-red{% else %}btn-blue{% endif %} btn-sm">
-              Lihat Detail →
+            <span class="text-muted" style="font-size:0.78rem;font-weight:600;">{{ item.reporter_name }}</span>
+            <a href="{{ url_for('main.item_detail', item_id=item.id) }}" class="btn {% if item.is_lost %}btn-soft-red{% else %}btn-soft-blue{% endif %} btn-sm">
+              Detail →
             </a>
           </div>
         </div>
@@ -156,11 +172,14 @@
     {% endfor %}
   </section>
 {% else %}
-  <div class="card empty-state">
-    <h3>Belum ada laporan yang cocok dengan filter Anda</h3>
-    <p>Coba ubah kata kunci pencarian atau buat laporan baru.</p>
-    <a href="{{ url_for('main.index') }}" class="btn btn-outline">Tampilkan Semua</a>
-    <a href="{{ url_for('main.create_report') }}" class="btn btn-blue">+ Buat Laporan Baru</a>
+  <div class="card empty-state" style="max-width:520px;margin:1.5rem auto;">
+    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="margin:0 auto 0.5rem;color:var(--muted);"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+    <h3>Belum ada laporan yang cocok</h3>
+    <p style="margin-bottom:1.1rem;">Coba reset filter pencarian atau langsung buat laporan baru.</p>
+    <div style="display:flex;gap:0.6rem;justify-content:center;flex-wrap:wrap;">
+      <a href="{{ url_for('main.index') }}" class="btn btn-white">Tampilkan Semua</a>
+      <a href="{{ url_for('main.create_report') }}" class="btn btn-red">+ Buat Laporan</a>
+    </div>
   </div>
 {% endif %}
 {% endblock %}

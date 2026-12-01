@@ -4,19 +4,20 @@
 {% block content %}
 <div class="flex-between mb-2">
   <div>
-    <h1 style="margin:0;font-size:1.55rem;">Panel Operasional Admin &amp; Pos Satpam</h1>
+    <div class="eyebrow">PANEL OPERASIONAL PETUGAS</div>
+    <h1 style="margin:0;font-size:1.55rem;letter-spacing:-0.025em;">Admin &amp; Pos Satpam Kampus</h1>
     <p class="text-muted" style="margin:0.2rem 0 0;">
-      Kelola rak penyimpanan barang titipan, pantau masa simpan &gt; {{ storage_max_days }} hari, verifikasi klaim, dan ekspor laporan.
+      Kelola rak barang titipan, pantau masa simpan &gt; {{ storage_max_days }} hari, verifikasi klaim, dan ekspor CSV.
     </p>
   </div>
   <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
-    <a href="{{ url_for('main.export_csv') }}" class="btn btn-green">Export Rekap CSV (Excel)</a>
-    <a href="{{ url_for('main.create_report', type='found') }}" class="btn btn-blue">+ Catat Barang Titipan</a>
+    <a href="{{ url_for('main.export_csv') }}" class="btn btn-green btn-sm">Export Rekap CSV (Excel)</a>
+    <a href="{{ url_for('main.create_report', type='found') }}" class="btn btn-blue btn-sm">+ Catat Barang Titipan</a>
   </div>
 </div>
 
 <section class="grid-4 mb-2">
-  <div class="stat-card accent-navy">
+  <div class="stat-card accent-blue">
     <div class="stat-label">Barang di Pos / Loker</div>
     <div class="stat-value">{{ dropoff_items|length }}</div>
     <div class="stat-sub">Titipan aktif di kampus</div>
@@ -38,9 +39,8 @@
   </div>
 </section>
 
-<!-- 1. Manajemen Barang Titipan di Pos Satpam / Layanan Kampus -->
 <div class="card mb-2">
-  <div class="card-header">
+  <div class="card-header soft-blue">
     <h2>Inventaris Barang Titipan Pos Kampus ({{ dropoff_items|length }})</h2>
     <span class="badge badge-dropoff">Mode Terpusat (Drop-off)</span>
   </div>
@@ -52,32 +52,32 @@
           <th>Pos &amp; Kode Rak/Loker</th>
           <th>Lama Simpan</th>
           <th>Status</th>
-          <th>Aksi Cepat Petugas</th>
+          <th>Aksi Cepat</th>
         </tr>
       </thead>
       <tbody>
         {% for item in dropoff_items %}
           <tr>
             <td>
-              <a href="{{ url_for('main.item_detail', item_id=item.id) }}"><strong>{{ item.title }}</strong></a>
-              <div class="text-muted" style="font-size:0.8rem;">{{ item.category }} · Ditemukan di {{ item.building }}</div>
+              <a href="{{ url_for('main.item_detail', item_id=item.id) }}" style="color:var(--ink);"><strong>{{ item.title }}</strong></a>
+              <div class="text-muted" style="font-size:0.8rem;">{{ item.category }} · {{ item.building }}</div>
             </td>
             <td>
               <form action="{{ url_for('main.update_item_status', item_id=item.id) }}" method="post" style="display:flex;gap:0.35rem;flex-wrap:wrap;align-items:center;">
                 <input type="hidden" name="next" value="admin" />
-                <select name="dropoff_point" style="width:auto;padding:0.32rem 0.5rem;font-size:0.82rem;">
+                <select name="dropoff_point" style="width:auto;padding:0.34rem 0.55rem;font-size:0.82rem;">
                   {% for dp in dropoff_points %}
                     <option value="{{ dp }}" {% if item.dropoff_point == dp %}selected{% endif %}>{{ dp }}</option>
                   {% endfor %}
                 </select>
-                <input type="text" name="locker_code" value="{{ item.locker_code or '' }}" placeholder="Rak/Loker" style="width:95px;padding:0.32rem 0.5rem;font-size:0.82rem;" />
-                <button type="submit" class="btn btn-outline btn-sm">Simpan</button>
+                <input type="text" name="locker_code" value="{{ item.locker_code or '' }}" placeholder="Rak/Loker" style="width:98px;padding:0.34rem 0.55rem;font-size:0.82rem;" />
+                <button type="submit" class="btn btn-white btn-sm">Simpan</button>
               </form>
             </td>
             <td>
               <strong>{{ item.days_stored }} hari</strong>
               {% if item.is_storage_overdue %}
-                <div><span class="badge badge-overdue">Lewat {{ storage_max_days }} Hari!</span></div>
+                <div style="margin-top:0.25rem;"><span class="badge badge-overdue">Lewat {{ storage_max_days }} Hari!</span></div>
               {% endif %}
             </td>
             <td><span class="badge badge-{{ item.status }}">{{ item.status_label }}</span></td>
@@ -88,7 +88,7 @@
                   <input type="hidden" name="status" value="returned" />
                   <button type="submit" class="btn btn-green btn-sm">Tandai Diambil</button>
                 </form>
-                <a href="{{ url_for('main.item_poster', item_id=item.id) }}" class="btn btn-navy btn-sm">Bukti/Poster</a>
+                <a href="{{ url_for('main.item_poster', item_id=item.id) }}" class="btn btn-soft-blue btn-sm">Bukti/Poster</a>
               </div>
             </td>
           </tr>
@@ -102,9 +102,8 @@
   </div>
 </div>
 
-<!-- 2. Klaim Menunggu Verifikasi -->
 <div class="card mb-2">
-  <div class="card-header">
+  <div class="card-header soft-red">
     <h2>Klaim Menunggu Verifikasi ({{ pending_claims|length }})</h2>
   </div>
   <div class="table-wrap">
@@ -120,7 +119,7 @@
       <tbody>
         {% for c in pending_claims %}
           <tr>
-            <td><a href="{{ url_for('main.item_detail', item_id=c.item_id) }}"><strong>{{ c.item_title }}</strong></a></td>
+            <td><a href="{{ url_for('main.item_detail', item_id=c.item_id) }}" style="color:var(--ink);"><strong>{{ c.item_title }}</strong></a></td>
             <td>
               <strong>{{ c.claimer_name }}</strong>
               <div class="text-muted" style="font-size:0.8rem;">{{ c.claimer_nim }} · {{ c.claimer_phone }}</div>
@@ -139,7 +138,7 @@
                 <form action="{{ url_for('main.review_claim', claim_id=c.id) }}" method="post" style="margin:0;">
                   <input type="hidden" name="action" value="reject" />
                   <input type="hidden" name="next" value="admin" />
-                  <button type="submit" class="btn btn-red btn-sm">✕ Tolak</button>
+                  <button type="submit" class="btn btn-soft-red btn-sm">✕ Tolak</button>
                 </form>
               </div>
             </td>
@@ -154,7 +153,6 @@
   </div>
 </div>
 
-<!-- 3. Moderasi Semua Laporan -->
 <div class="card">
   <div class="card-header">
     <h2>Moderasi Semua Laporan ({{ all_items|length }})</h2>
@@ -174,10 +172,10 @@
       <tbody>
         {% for item in all_items %}
           <tr>
-            <td>#{{ item.id }}</td>
+            <td><strong>#{{ item.id }}</strong></td>
             <td>
               <span class="badge {% if item.is_lost %}badge-lost{% else %}badge-found{% endif %}">{{ item.type_label }}</span>
-              <a href="{{ url_for('main.item_detail', item_id=item.id) }}" style="font-weight:700;margin-left:0.3rem;">{{ item.title }}</a>
+              <a href="{{ url_for('main.item_detail', item_id=item.id) }}" style="font-weight:800;margin-left:0.35rem;color:var(--ink);">{{ item.title }}</a>
             </td>
             <td>{{ item.building }}</td>
             <td>{{ item.reporter_name }}</td>
@@ -185,7 +183,7 @@
             <td>
               <form action="{{ url_for('main.delete_item', item_id=item.id) }}" method="post" onsubmit="return confirm('Hapus laporan ini?');" style="margin:0;">
                 <input type="hidden" name="next" value="admin" />
-                <button type="submit" class="btn btn-outline btn-sm" style="color:var(--red-700);">Hapus</button>
+                <button type="submit" class="btn btn-soft-red btn-sm">Hapus</button>
               </form>
             </td>
           </tr>

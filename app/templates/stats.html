@@ -4,18 +4,19 @@
 {% block content %}
 <div class="flex-between mb-2">
   <div>
-    <h1 style="margin:0;font-size:1.55rem;">Dashboard Statistik &amp; Hotspot {{ campus_name }}</h1>
+    <div class="eyebrow eyebrow-blue">ANALITIK KAMPUS</div>
+    <h1 style="margin:0;font-size:1.55rem;letter-spacing:-0.025em;">Statistik &amp; Hotspot {{ campus_name }}</h1>
     <p class="text-muted" style="margin:0.2rem 0 0;">
-      Pemetaan gedung rawan kehilangan, kategori barang terbanyak, dan apresiasi <strong>Pahlawan Kampus</strong>.
+      Pemetaan gedung rawan kehilangan, kategori barang terbanyak, dan leaderboard <strong>Pahlawan Kampus</strong>.
     </p>
   </div>
   {% if current_user and current_user.is_admin %}
-    <a href="{{ url_for('main.export_csv') }}" class="btn btn-navy btn-sm">Download Rekap CSV</a>
+    <a href="{{ url_for('main.export_csv') }}" class="btn btn-green btn-sm">Download Rekap CSV</a>
   {% endif %}
 </div>
 
 <section class="grid-4 mb-2">
-  <div class="stat-card">
+  <div class="stat-card accent-blue">
     <div class="stat-label">Total Laporan</div>
     <div class="stat-value">{{ stats.total }}</div>
     <div class="stat-sub">Hilang: {{ stats.total_lost }} · Temuan: {{ stats.total_found }}</div>
@@ -23,14 +24,14 @@
   <div class="stat-card accent-green">
     <div class="stat-label">Rasio Barang Kembali</div>
     <div class="stat-value">{{ stats.return_rate }}%</div>
-    <div class="stat-sub">{{ stats.total_returned }} barang selesai dikembalikan</div>
+    <div class="stat-sub">{{ stats.total_returned }} barang selesai kembali</div>
   </div>
   <div class="stat-card accent-red">
     <div class="stat-label">Laporan Aktif</div>
     <div class="stat-value">{{ stats.active_open }}</div>
     <div class="stat-sub">Menunggu pencocokan / klaim</div>
   </div>
-  <div class="stat-card accent-navy">
+  <div class="stat-card">
     <div class="stat-label">Titipan di Pos Kampus</div>
     <div class="stat-value">{{ stats.dropoff_active }}</div>
     <div class="stat-sub">Klaim menunggu verifikasi: {{ stats.pending_claims }}</div>
@@ -38,11 +39,10 @@
 </section>
 
 <div class="grid-2 mb-2">
-  <!-- Hotspot Gedung -->
   <div class="card">
-    <div class="card-header">
+    <div class="card-header soft-red">
       <h2>Hotspot Gedung Rawan Kehilangan</h2>
-      <span class="badge badge-lost">Merah: Hilang · Biru: Temuan</span>
+      <span class="badge badge-lost">H: Hilang · T: Temuan</span>
     </div>
     <div class="card-body">
       {% if stats.building_hotspots %}
@@ -63,11 +63,10 @@
     </div>
   </div>
 
-  <!-- Kategori Terbanyak -->
   <div class="card">
-    <div class="card-header">
+    <div class="card-header soft-blue">
       <h2>Kategori Barang Terbanyak</h2>
-      <span class="badge badge-found">Berdasarkan Semua Laporan</span>
+      <span class="badge badge-found">Semua Laporan</span>
     </div>
     <div class="card-body">
       {% if stats.category_stats %}
@@ -89,10 +88,9 @@
   </div>
 </div>
 
-<!-- Leaderboard Pahlawan Kampus -->
 <div class="card">
   <div class="card-header">
-    <h2>Leaderboard "Pahlawan Kampus" (Apresiasi Kejujuran)</h2>
+    <h2>Leaderboard "Pahlawan Kampus"</h2>
     <span class="badge badge-returned">+10 Poin Lapor Temuan · +25 Poin Berhasil Kembali</span>
   </div>
   <div class="table-wrap">
@@ -113,7 +111,7 @@
             <td><strong>#{{ loop.index }}</strong></td>
             <td>
               <strong>{{ hero.name }}</strong>
-              {% if hero.role == 'admin' %}<span class="badge badge-found">Petugas</span>{% endif %}
+              {% if hero.role == 'admin' %}<span class="badge badge-dropoff" style="margin-left:0.35rem;">Petugas</span>{% endif %}
             </td>
             <td>{{ hero.nim }}</td>
             <td>{{ hero.found_reports }} laporan</td>

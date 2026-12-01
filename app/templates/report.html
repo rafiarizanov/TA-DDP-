@@ -5,18 +5,19 @@
 <div style="max-width:780px;margin:0 auto;">
   <div class="flex-between mb-2">
     <div>
-      <h1 style="margin:0;font-size:1.5rem;">Buat Laporan Lost &amp; Found</h1>
-      <p class="text-muted" style="margin:0.2rem 0 0;">
-        Setelah laporan disimpan, sistem otomatis mencocokkan dengan laporan lain melalui fitur <strong>Auto-Match</strong>.
+      <div class="eyebrow">FORM PELAPORAN CEPAT</div>
+      <h1 style="margin:0;font-size:1.55rem;letter-spacing:-0.025em;">Buat Laporan Lost &amp; Found</h1>
+      <p class="text-muted" style="margin:0.2rem 0 0;font-size:0.9rem;">
+        Begitu disimpan, <strong>Auto-Match</strong> langsung mencocokkan laporanmu dengan laporan lain di kampus.
       </p>
     </div>
-    <a href="{{ url_for('main.index') }}" class="btn btn-outline btn-sm">← Kembali</a>
+    <a href="{{ url_for('main.index') }}" class="btn btn-white btn-sm">← Kembali</a>
   </div>
 
   {% if prefill_tag %}
     <div class="alert alert-info">
       Menautkan Stiker QR Preventif <strong>{{ prefill_tag.code }}</strong> ({{ prefill_tag.item_name }}).
-      Pemilik akan dapat melihat laporan ini tanpa nomor HP pribadinya terekspos.
+      Nomor HP pribadi pemilik tetap terlindungi.
     </div>
   {% endif %}
 
@@ -29,15 +30,15 @@
             <label class="radio-card type-card {% if preset_type == 'lost' %}active-red{% endif %}">
               <input type="radio" name="report_type" value="lost" {% if preset_type == 'lost' %}checked{% endif %} />
               <div>
-                <strong style="color:var(--red-700);">Saya Kehilangan Barang</strong>
+                <strong style="color:var(--red-text);">Saya Kehilangan Barang</strong>
                 <div class="form-hint">Cari barang yang tertinggal atau terjatuh di area kampus.</div>
               </div>
             </label>
             <label class="radio-card type-card {% if preset_type == 'found' %}active-blue{% endif %}">
               <input type="radio" name="report_type" value="found" {% if preset_type == 'found' %}checked{% endif %} />
               <div>
-                <strong style="color:var(--blue-800);">Saya Menemukan Barang</strong>
-                <div class="form-hint">Laporkan barang temuan (+10 Poin Pahlawan Kampus!).</div>
+                <strong style="color:var(--blue-text);">Saya Menemukan Barang</strong>
+                <div class="form-hint">Laporkan temuan &amp; dapatkan +10 Poin Pahlawan Kampus!</div>
               </div>
             </label>
           </div>
@@ -109,7 +110,7 @@
             <label for="photoInput">Foto Barang (Opsional — bisa langsung dari kamera HP)</label>
             <input type="file" id="photoInput" name="photo" accept="image/*" />
             <div class="form-hint">Format JPG/PNG/WEBP, maksimal 5 MB.</div>
-            <img id="photoPreview" alt="Preview foto" style="display:none;margin-top:0.6rem;max-height:170px;border-radius:10px;border:1px solid var(--slate-200);" />
+            <img id="photoPreview" alt="Preview foto" style="display:none;margin-top:0.6rem;max-height:170px;border-radius:14px;border:var(--border-thin);" />
           </div>
 
           <div class="form-group">
@@ -121,15 +122,12 @@
               value="{{ prefill_tag.code if prefill_tag else '' }}"
               placeholder="Contoh: CF-TMB201"
             />
-            <div class="form-hint">Isi jika barang memiliki label stiker QR CampusFind.</div>
+            <div class="form-hint">Isi jika barang memiliki stiker QR CampusFind.</div>
           </div>
         </div>
 
-        <!-- Bagian khusus laporan barang DITEMUKAN -->
-        <div id="foundOnlySection" style="border-top:1px solid var(--slate-200);padding-top:1rem;margin-top:0.8rem;">
-          <h3 style="margin:0 0 0.7rem;font-size:1rem;color:var(--blue-900);">
-            2. Pengaturan Penyerahan &amp; Verifikasi Anti-Salah Klaim
-          </h3>
+        <div id="foundOnlySection" style="border-top:1.5px dashed var(--line-soft);padding-top:1.1rem;margin-top:0.8rem;">
+          <div class="eyebrow eyebrow-blue">2. PENYERAHAN &amp; KEAMANAN KLAIM</div>
 
           <div class="form-group">
             <label>Mode Penyerahan Barang</label>
@@ -137,15 +135,15 @@
               <label class="radio-card handover-card active-blue">
                 <input type="radio" name="handover_mode" value="peer" checked />
                 <div>
-                  <strong>Dipegang Penemu (Peer-to-Peer)</strong>
-                  <div class="form-hint">Barang Anda simpan sendiri; nomor kontak hanya terbuka setelah klaim disetujui.</div>
+                  <strong>Dipegang Penemu (Janjian)</strong>
+                  <div class="form-hint">Kontak Anda disamarkan dan baru terbuka setelah klaim disetujui.</div>
                 </div>
               </label>
               <label class="radio-card handover-card">
                 <input type="radio" name="handover_mode" value="dropoff" />
                 <div>
                   <strong>Dititipkan ke Pos Satpam / Layanan</strong>
-                  <div class="form-hint">Barang dititipkan di titik resmi kampus agar pemilik tinggal mengambil di pos.</div>
+                  <div class="form-hint">Titipkan di pos resmi kampus lengkap dengan kode rak/loker.</div>
                 </div>
               </label>
             </div>
@@ -174,15 +172,13 @@
               name="secret_question"
               placeholder="Contoh: Apa gambar stiker di belakang casing / isi kartu di dalam dompet?"
             />
-            <div class="form-hint">
-              Hanya pemilik asli yang bisa menjawab pertanyaan ini saat mengajukan klaim.
-            </div>
+            <div class="form-hint">Hanya pemilik asli yang bisa menjawab ciri rahasia ini saat mengajukan klaim.</div>
           </div>
         </div>
 
-        <div style="display:flex;gap:0.65rem;margin-top:1.1rem;flex-wrap:wrap;">
+        <div style="display:flex;gap:0.65rem;margin-top:1.15rem;flex-wrap:wrap;">
           <button type="submit" class="btn btn-navy">Publikasikan Laporan</button>
-          <a href="{{ url_for('main.index') }}" class="btn btn-outline">Batal</a>
+          <a href="{{ url_for('main.index') }}" class="btn btn-white">Batal</a>
         </div>
       </form>
     </div>
