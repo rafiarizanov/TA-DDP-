@@ -17,8 +17,8 @@ QR_DIR = os.path.join(BASE_DIR, "app", "static", "qr_codes")
 class Config:
     """Pengaturan utama aplikasi Flask dan data master kampus."""
 
-    APP_NAME = "CampusFind"
-    CAMPUS_NAME = "Kampus Nusantara"
+    APP_NAME = "Temu.in"
+    CAMPUS_NAME = ""
     CAMPUS_TAGLINE = "Sistem Informasi Lost & Found Terpadu 1 Kampus"
 
     SECRET_KEY = os.environ.get("CAMPUSFIND_SECRET_KEY", "campusfind-ta-ddp-merah-biru-2026")
